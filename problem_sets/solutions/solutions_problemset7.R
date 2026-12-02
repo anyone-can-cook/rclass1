@@ -352,20 +352,6 @@ q3_5 <- housing_df %>%
   # Then write a few sentences (minimum 50 words) describing your chosen graph aesthetic & findings and save them as a single
   # character string named `bonus_text`. For example: bonus_text <- "Your text here"
 
-q_bonus <- housing_df %>%
-  ggplot(aes(x = ocean_proximity, y = median_house_value, fill = ocean_proximity)) +
-  geom_boxplot() +
-  ggtitle("Spread of house values by ocean proximity") +
-  xlab("Ocean proximity") +
-  ylab("Median house value") +
-  scale_fill_brewer(palette = "Pastel1", name = "Ocean proximity") +
-  scale_y_continuous(labels = label_number(prefix = "$", suffix = "K", scale = 1e-3)) +
-  theme_minimal()
-  # Note: A boxplot is not a scatterplot, bar plot, or histogram, so it counts for the bonus.
-
-bonus_text <- "This boxplot compares median house values across ocean proximity groups. Each box shows the middle half of the values, and the line inside each box marks the median. The whiskers and dots show the spread and any unusually high or low values. I used a soft Pastel1 palette and a minimal theme so the boxes stand out. Comparing the position and height of each box shows which groups have higher typical prices and which groups vary the most."
-  # Note: Write your own findings. This example is about 75 words.
-  # Common mistake: Writing far more than the length limit, or describing a plot you did not make.
 
 ## Create a GitHub issue ----
   # 2 points
@@ -376,10 +362,6 @@ bonus_text <- "This boxplot compares median house values across ocean proximity 
 
   # Create an object named `issue` below and assign it the URL to your new issue, as a character object.
   # Make sure the URL is in quotes.
-
-issue <- "https://github.com/anyone-can-cook/rclass1_student_issues_f26/issues/1"
-
-reply <- "https://github.com/anyone-can-cook/rclass1_student_issues_f26/issues/2"
 
 
 ## Submit problem set on Canvas ----
