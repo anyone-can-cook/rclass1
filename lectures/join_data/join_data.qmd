@@ -27,21 +27,21 @@ knitr::opts_chunk$set(comment = "#>", highlight = TRUE, warning=F, message=F)
 Load packages:
 
 ```{r, message=F}
-library(tidyverse)
-library(haven)
-library(labelled)
-library(kableExtra)
+library(package = tidyverse)
+library(package = haven)
+library(package = labelled)
+library(package = kableExtra)
 ```
 
 **If package not yet installed**, then must install before you load. Install in "console" rather than .Rmd file:
 
--   Generic syntax: `install.packages("package")`
--   Install "tidyverse": `install.packages("tidyverse")`
+-   Generic syntax: `install.packages(pkgs = "package")`
+-   Install "tidyverse": `install.packages(pkgs = "tidyverse")`
 
 **Note**: When we load package, name of package is not in quotes; but when we install package, name of package is in quotes:
 
--   `install.packages("tidyverse")`
--   `library(tidyverse)`
+-   `install.packages(pkgs = "tidyverse")`
+-   `library(package = tidyverse)`
 
 ## Datasets we will use: NLS72 data
 
@@ -55,19 +55,19 @@ These datasets are good for teaching "joining" because you get practice joining 
 
 ```{r}
 # NLS student level data, containing variables about student demographics
-nls_stu <- read_dta('https://github.com/anyone-can-cook/rclass1/raw/master/data/nls72/nls72stu_percontor_vars.dta') %>%
+nls_stu <- read_dta(file = 'https://github.com/anyone-can-cook/rclass1/raw/master/data/nls72/nls72stu_percontor_vars.dta') %>%
   select(id, schcode, bysex, csex, crace, cbirthm, cbirthd, cbirthyr)
 
 # NLS student level data, containing variables about postsecondary education transcripts (PETS)
-nls_stu_pets <- read_dta('https://github.com/ozanj/rclass/raw/master/data/nls72/nls72petsstu_v2.dta') %>%
+nls_stu_pets <- read_dta(file = 'https://github.com/ozanj/rclass/raw/master/data/nls72/nls72petsstu_v2.dta') %>%
   select(id, reqtrans, numtrans)
 
 # NLS student-transcript level data
-nls_tran <- read_dta('https://github.com/ozanj/rclass/raw/master/data/nls72/nls72petstrn_v2.dta') %>%
+nls_tran <- read_dta(file = 'https://github.com/ozanj/rclass/raw/master/data/nls72/nls72petstrn_v2.dta') %>%
   select(id, transnum, findisp, trnsflag, terms, fice, state, cofcon, instype, itype)
 
 # NLS student-transcript-term level data
-nls_term <- read_dta('https://github.com/ozanj/rclass/raw/master/data/nls72/nls72petstrm_v2.dta') %>%
+nls_term <- read_dta(file = 'https://github.com/ozanj/rclass/raw/master/data/nls72/nls72petstrm_v2.dta') %>%
   select(id, transnum, termnum, courses, termtype, season, sortdate, gradcode, transfer)
 ```
 
@@ -82,14 +82,14 @@ kable(head(nls_stu, 5)) %>% kable_styling(bootstrap_options = c("striped", "hove
 
 ```{r}
 # Get a feel for the data
-names(nls_stu)
-glimpse(nls_stu)
+names(x = nls_stu)
+glimpse(x = nls_stu)
 
 nls_stu %>% var_label()
 
 # We can investigate individual variables (e.g., bysex variable)
-class(nls_stu$bysex)
-str(nls_stu$bysex)
+class(x = nls_stu$bysex)
+str(object = nls_stu$bysex)
 
 nls_stu %>% select(bysex) %>% var_label()
 nls_stu %>% select(bysex) %>% val_labels()
@@ -110,8 +110,8 @@ kable(head(nls_stu_pets, 5)) %>% kable_styling(bootstrap_options = c("striped", 
 ```
 
 ```{r}
-names(nls_stu_pets)
-glimpse(nls_stu_pets)
+names(x = nls_stu_pets)
+glimpse(x = nls_stu_pets)
 
 nls_stu_pets %>% var_label()
 ```
@@ -128,8 +128,8 @@ kable(head(arrange(nls_tran,id, transnum), 5)) %>% kable_styling(bootstrap_optio
 ```
 
 ```{r}
-names(nls_tran)
-glimpse(nls_tran)
+names(x = nls_tran)
+glimpse(x = nls_tran)
 
 nls_tran %>% var_label()
 
@@ -149,8 +149,8 @@ kable(head(arrange(nls_term,id, transnum,termnum), 5)) %>%
 ```
 
 ```{r}
-names(nls_term)
-glimpse(nls_term)
+names(x = nls_term)
+glimpse(x = nls_term)
 
 nls_term %>% var_label()
 
@@ -329,23 +329,23 @@ Personally, I find the concept **foreign key** a little bit slippery. Here is ho
 **Example of foreign key**
 
 -   With respect to the "focal table" `nls_tran` and the "other table" `nls_stu`, the variable `id` is the *foreign key* because:
-    -   `id` exists in the "focal table" `nls_trans` (though it does not uniquely identifies observations in `nls_trans`)
+    -   `id` exists in the "focal table" `nls_tran` (though it does not uniquely identifies observations in `nls_tran`)
     -   `id` exists in the "other table" `nls_stu` and `id` uniquely identifies observations in `nls_stu`
 
 </details>
 
 ### Student exercise
 
-With respect to `nls_trans`, which variable(s) make up the foreign key in the `nls_term` table?
+With respect to `nls_tran`, which variable(s) make up the foreign key in the `nls_term` table?
 
 <details>
 
 <summary>**Solution**</summary>
 
-Since `id` and `transnum` make up the *primary key* in the `nls_trans` table, these variables make up the *foreign key* in `nls_term` because they can be used to link the two tables:
+Since `id` and `transnum` make up the *primary key* in the `nls_tran` table, these variables make up the *foreign key* in `nls_term` because they can be used to link the two tables:
 
 ```{r}
-# id and transnum make up the primary key in nls_trans because they uniquely identify each obs
+# id and transnum make up the primary key in nls_tran because they uniquely identify each obs
 nls_tran %>% 
   group_by(id, transnum) %>% 
   summarise(n_per_key=n()) %>% 
@@ -353,7 +353,7 @@ nls_tran %>%
   count(n_per_key)
 
 # id and transnum also both exist in nls_term, so they form the foreign key that links the 2 tables
-names(nls_term)
+names(x = nls_term)
 ```
 
 </details>
@@ -377,27 +377,27 @@ With this in mind, let's examine the dataframes `nls_stu` and `nls_tran`
 nls_stu %>% group_by(id) %>% summarise(n_per_key=n()) %>% ungroup %>% count(n_per_key)
 
 # requirement 2: that primary key (id) is available in the other of the two data frames
-names(nls_tran)
+names(x = nls_tran)
 
-nls_tran %>% arrange(id, transnum) %>% select(id,transnum,findisp,itype) %>% head(20)
+nls_tran %>% arrange(id, transnum) %>% select(id,transnum,findisp,itype) %>% head(n = 20)
 #nls_tran %>% group_by(id) %>% summarise(n_per_key=n()) %>% ungroup %>% count(n_per_key)
 ```
 
 # Mutating joins
 
-Following Wickham, we'll explain joins using the hypothetical tables `x` and `y`:
+Following Wickham, we'll explain joins using the hypothetical tables `df_x` and `df_y`. In the diagrams, `x` labels `df_x` and `y` labels `df_y`.
 
 ```{r, echo=FALSE, results='hide', message=FALSE}
-# Create table x
-x <- tribble(
+# Create table df_x
+df_x <- tribble(
   ~key, ~val_x,
      1, "x1",
      2, "x2",
      3, "x3"
 )
 
-# Create table y
-y <- tribble(
+# Create table df_y
+df_y <- tribble(
   ~key, ~val_y,
      1, "y1",
      2, "y2",
@@ -412,21 +412,21 @@ y <- tribble(
 <br> What is a **join**?
 
 -   A **join** "is a way of connecting each row in `x` to zero, one, or more rows in `y`"
--   Observations in table `x` matched to observations in table `y` using a "key" variable
+-   Observations in table `df_x` matched to observations in table `df_y` using a "key" variable
 -   A **key** is a variable (or combination of variables) that exist in both tables and uniquely identifies observations in at least one of the two tables
 
-<br> There are four types of joins between tables `x` and `y`:
+<br> There are four types of joins between tables `df_x` and `df_y`:
 
--   **inner join**: keep all observations that appear in both table `x` and table `y`
--   **left join**: keep all observations in `x` (regardless of whether these obs appear in `y`)
--   **right join**: keep all observations in `y` (regardless of whether these obs appear in `x`)
--   **full join**: keep all observations that appear in `x` or in `y`
+-   **inner join**: keep all observations that appear in both table `df_x` and table `df_y`
+-   **left join**: keep all observations in `df_x` (regardless of whether these obs appear in `df_y`)
+-   **right join**: keep all observations in `df_y` (regardless of whether these obs appear in `df_x`)
+-   **full join**: keep all observations that appear in `df_x` or in `df_y`
 
 The last three joins -- left, right, full -- keep observations that appear in at least one table and are collectively referred to as **outer joins**.
 
 ![](http://r4ds.had.co.nz/diagrams/join-venn.png)
 
-<br> We will join tables `x` and `y` using the `join()` command from `dplyr` package. `join()` is a general command, which has more specific commands for each type of join:
+<br> We will join tables `df_x` and `df_y` using the `dplyr` function for the type of join we want.
 
 -   `inner_join()`
 -   `left_join()`
@@ -435,7 +435,7 @@ The last three joins -- left, right, full -- keep observations that appear in at
 
 ## Inner joins
 
-**Inner joins** keep all observations that appear in both table `x` and table `y` (i.e., keep observations <code style="background-color:lightgreen">1</code> and <code style="background-color:lavender">2</code>):
+**Inner joins** keep all observations that appear in both table `df_x` and table `df_y` (i.e., keep observations <code style="background-color:lightgreen">1</code> and <code style="background-color:lavender">2</code>):
 
 ![](https://raw.githubusercontent.com/anyone-can-cook/rclass1/master/assets/images/join-inner.png)
 
@@ -444,10 +444,10 @@ The last three joins -- left, right, full -- keep observations that appear in at
 ```{r, eval = FALSE}
 ?inner_join
 
-# SYNTAX AND DEFAULT VALUES
+# SYNTAX TEMPLATE WITH SELECTED DEFAULTS (not a runnable example)
 inner_join(
-  x,
-  y,
+  x = df_left,
+  y = df_right,
   by = NULL,
   copy = FALSE,
   suffix = c(".x", ".y"),
@@ -460,27 +460,26 @@ inner_join(
 -   Arguments:
     -   `x`, `y`: Dataframes to join
     -   `by`: Variable(s) to join by
-        -   If joining by single variable: `inner_join(x, y, by = "keyvar")`
-        -   If joining by multiple variables: `inner_join(x, y, by = c("keyvar1", "keyvar2", ...))`
-        -   If variables to join by have different names: `inner_join(x, y, by = c("keyvarx" = "keyvary", ...))`
+        -   If joining by single variable: `inner_join(x = df_left, y = df_right, by = "key_column")`
+        -   If joining by two variables: `inner_join(x = df_left, y = df_right, by = c("first_key", "second_key"))`
+        -   If variables to join by have different names: `inner_join(x = df_left, y = df_right, by = c("left_key" = "right_key"))`
 
-<br> **Example**: Using `inner_join()` to join `x` and `y`
+<br> **Example**: Using `inner_join()` to join `df_x` and `df_y`
 
 ```{r, echo=FALSE}
-kable(x, caption = 'Table `x`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
+kable(df_x, caption = 'Table `df_x`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
 
-kable(y, caption = 'Table `y`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
+kable(df_y, caption = 'Table `df_y`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
 ```
 
-We want to join `x` and `y` by the common variable `key`:
+We want to join `df_x` and `df_y` by the common variable `key`. The argument `x` receives `df_x`, and the argument `y` receives `df_y`.
 
 ```{r}
-inner_join(x, y, by = "key")  # Equivalent to: inner_join(x, y, by = c("key" = "key"))
-
-inner_join(x = x, y = y, by = "key")
+inner_join(x = df_x, y = df_y, by = "key")
+# Equivalent to: inner_join(x = df_x, y = df_y, by = c("key" = "key"))
 ```
 
-<br> This is an example of a **one-to-one** relationship because `key` uniquely identifies observations in both table `x` and `y`. In other words, `key` can be the *primary key* for both `x` and `y`, as well as *foreign key* when we think about the relationship between the tables. <!-- https://stackoverflow.com/a/30517805/6373540 -->
+<br> This is an example of a **one-to-one** relationship because `key` uniquely identifies observations in both table `df_x` and `df_y`. In other words, `key` can be the *primary key* for both `df_x` and `df_y`, as well as *foreign key* when we think about the relationship between the tables. <!-- https://stackoverflow.com/a/30517805/6373540 -->
 
 <br>
 
@@ -499,37 +498,37 @@ nls_stu_pets %>% group_by(id) %>% summarise(n_per_id=n()) %>% ungroup() %>%
   count(n_per_id) 
 
 # Join the nls_stu and nls_stu_pets by id variable
-nls_stu_stu <- nls_stu %>% inner_join(nls_stu_pets, by = "id")
+nls_stu_stu <- nls_stu %>% inner_join(y = nls_stu_pets, by = "id")
 
 # Joined dataframe now have variables from both nls_stu and nls_stu_pets
-names(nls_stu_stu)
+names(x = nls_stu_stu)
 
 # Print a few obs and selected variables from joined dataframe
 nls_stu_stu %>% select(id, bysex, crace, reqtrans, numtrans) %>% as_factor()
 
 # Compare number of obs in input datasets to joined dataset
-nrow(nls_stu)
-nrow(nls_stu_pets)
+nrow(x = nls_stu)
+nrow(x = nls_stu_pets)
 
 # Remember inner join only keeps obs that are common in both tables, so it makes sense that the joined dataset cannot have more rows than either input datasets
-nrow(nls_stu_stu)
+nrow(x = nls_stu_stu)
 ```
 
 </details>
 
 ### Duplicate keys
 
-There are times when the key variable(s) we join by do not uniquely identify observations in both the tables. For example, the table on the right (`y`) below has unique values for `key` but the table on the left (`x`) contains multiple observations with the same value:
+There are times when the key variable(s) we join by do not uniquely identify observations in both the tables. For example, the table on the right (`df_y`) below has unique values for `key` but the table on the left (`df_x`) contains multiple observations with the same value:
 
 ![](https://raw.githubusercontent.com/anyone-can-cook/rclass1/master/assets/images/join-many-to-one.png)
 
-This represents a **one-to-many** relationship, where one observation in `y` matches to multiple observations in `x`. Since `key` uniquely identifies observations in `y`, it is the *primary key* in table `y` and the *foreign key* in table `x`.
+This represents a **one-to-many** relationship, where one observation in `df_y` matches to multiple observations in `df_x`. Since `key` uniquely identifies observations in `df_y`, it is the *primary key* in table `df_y` and the *foreign key* in table `df_x`.
 
-<br> **Example**: Using `inner_join()` to join `x` and `y`
+<br> **Example**: Using `inner_join()` to join `df_x` and `df_y`
 
 ```{r, echo=FALSE, results='hide', message=FALSE}
-# Create table x
-x <- tribble(
+# Create table df_x
+df_x <- tribble(
   ~key, ~val_x,
      1, "x1",
      2, "x2",
@@ -537,8 +536,8 @@ x <- tribble(
      1, "x4"
 )
 
-# Create table y
-y <- tribble(
+# Create table df_y
+df_y <- tribble(
   ~key, ~val_y,
      1, "y1",
      2, "y2"
@@ -546,22 +545,23 @@ y <- tribble(
 ```
 
 ```{r, echo=FALSE}
-kable(x, caption = 'Table `x`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
+kable(df_x, caption = 'Table `df_x`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
 
-kable(y, caption = 'Table `y`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
+kable(df_y, caption = 'Table `df_y`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
 ```
 
-We can confirm that `x` and `y` have a **many-to-one** relationship because `key` does not uniquely identify observations in `x` but does uniquely identify observations in `y`:
+We can confirm that `df_x` and `df_y` have a **many-to-one** relationship because `key` does not uniquely identify observations in `df_x` but does uniquely identify observations in `df_y`:
 
 ```{r}
-x %>% group_by(key) %>% summarise(n_per_key=n()) %>% ungroup() %>% count(n_per_key)
-y %>% group_by(key) %>% summarise(n_per_key=n()) %>% ungroup() %>% count(n_per_key)
+df_x %>% group_by(key) %>% summarise(n_per_key=n()) %>% ungroup() %>% count(n_per_key)
+df_y %>% group_by(key) %>% summarise(n_per_key=n()) %>% ungroup() %>% count(n_per_key)
 ```
 
-We want to join `x` and `y` by the common variable `key`:
+We want to join `df_x` and `df_y` by the common variable `key`:
 
 ```{r}
-inner_join(x, y, by = "key")  # Equivalent to: inner_join(x, y, by = c("key" = "key"))
+inner_join(x = df_x, y = df_y, by = "key")
+# Equivalent to: inner_join(x = df_x, y = df_y, by = c("key" = "key"))
 ```
 
 <br>
@@ -582,10 +582,10 @@ Depending on whether the key variable uniquely identifies observations in table 
         -   Why? if tables can be joined via one-to-one join, then they should already be part of the same table.
 -   **one-to-many** join: key variable uniquely identifies observations in table `x` and does not uniquely identify observations in table `y`
     -   Each observation from table `x` may match to multiple observations from table `y`
-    -   E.g., Joining `nls_stu` and `nls_trans`: *one* observation (student) in `nls_stu` has *many* observations in `nls_trans` (transcripts)
+    -   E.g., Joining `nls_stu` and `nls_tran`: *one* observation (student) in `nls_stu` has *many* observations in `nls_tran` (transcripts)
 -   **many-to-one** join: key variable does not uniquely identify observations in table `x` and does uniquely identify observations in table `y`
     -   Each observation from table `y` may match to multiple observations from table `x`
-    -   E.g., Joining `nls_trans` and `nls_stu`: *many* observations (transcripts) in `nls_trans` have *one* observation in `nls_stu` (student)
+    -   E.g., Joining `nls_tran` and `nls_stu`: *many* observations (transcripts) in `nls_tran` have *one* observation in `nls_stu` (student)
 -   **many-to-many** join: key variable does not uniquely identify observations in table `x` and does not uniquely identify observations in table `y`
     -   This is usually an error
 
@@ -595,9 +595,9 @@ Depending on whether the key variable uniquely identifies observations in table 
 
 <details>
 
-<summary>**Example**: One-to-many inner join between `nls_stu` and `nls_trans`</summary>
+<summary>**Example**: One-to-many inner join between `nls_stu` and `nls_tran`</summary>
 
-Recall that `nls_stu` contains student level demographics data, where the student `id` variable uniquely identifies each observation in the table. `nls_trans` on the other hand is student-transcript level data, so `id` does not uniquely identify each observation. Thus, if we join by `id`, it would be a one-to-many relationship:
+Recall that `nls_stu` contains student level demographics data, where the student `id` variable uniquely identifies each observation in the table. `nls_tran` on the other hand is student-transcript level data, so `id` does not uniquely identify each observation. Thus, if we join by `id`, it would be a one-to-many relationship:
 
 ```{r}
 # id uniquely identify obs in nls_stu
@@ -609,20 +609,20 @@ nls_tran %>% group_by(id) %>% summarise(n_per_key=n()) %>% ungroup() %>%
   count(n_per_key) 
 
 # Join the nls_stu and nls_tran by id variable
-nls_stu_tran <- nls_stu %>% inner_join(nls_tran, by = "id")
+nls_stu_tran <- nls_stu %>% inner_join(y = nls_tran, by = "id")
 
 # Joined dataframe now have variables from both nls_stu and nls_tran
-names(nls_stu_tran)
+names(x = nls_stu_tran)
 
 # Print a few obs and selected variables from joined dataframe
 nls_stu_tran %>% select(id, transnum, bysex, findisp, trnsflag) %>% as_factor()
 
 # Compare number of obs in input datasets to joined dataset
-nrow(nls_stu)
-nrow(nls_tran)
+nrow(x = nls_stu)
+nrow(x = nls_tran)
 
 # Since each id in nls_stu may match to more than one observation in nls_tran, it makes sense that the joined dataset may have more rows than nls_stu
-nrow(nls_stu_tran)
+nrow(x = nls_stu_tran)
 ```
 
 </details>
@@ -631,11 +631,11 @@ nrow(nls_stu_tran)
 
 Thus far, tables have been joined by a single "key" variable using this syntax:
 
--   `inner_join(x, y, by = "keyvar")`
+-   `inner_join(x = df_left, y = df_right, by = "key_column")`
 
-Often, multiple variables form the "key". Specify this using this syntax:
+Often, multiple variables form the "key". For two key columns, use this syntax:
 
--   `inner_join(x, y, by = c("keyvar1", "keyvar2", ...))`
+-   `inner_join(x = df_left, y = df_right, by = c("first_key", "second_key"))`
 
 <br> **Example**: Joining `nls_tran` and `nls_term` by multiple variables
 
@@ -643,21 +643,21 @@ Recall that the student-transcript level dataset `nls_tran` is uniquely identifi
 
 ```{r}
 # Join nls_tran and nls_term by multiple variables
-inner_join(nls_tran, nls_term, by = c("id", "transnum"))
-# Equivalent to: inner_join(nls_tran, nls_term, by = c("id" = "id", "transnum" = "transnum"))
+inner_join(x = nls_tran, y = nls_term, by = c("id", "transnum"))
+# Equivalent to: inner_join(x = nls_tran, y = nls_term, by = c("id" = "id", "transnum" = "transnum"))
 ```
 
 ## Outer joins
 
-**Outer joins** keep observations that appear in at least one table. Recall tables `x` and `y`:
+**Outer joins** keep observations that appear in at least one table. Recall tables `df_x` and `df_y`:
 
 ![](https://raw.githubusercontent.com/anyone-can-cook/rclass1/master/assets/images/join-setup.png)
 
 <br> To perform each of the 3 types of **outer joins**:
 
--   **Left join**: keep all observations in `x`, regardless of whether they appear in `y` (i.e., keep observations <code style="background-color:lightgreen">1</code>, <code style="background-color:lavender">2</code>, and <code style="background-color:peachpuff">3</code>)
--   **Right join**: keep all observations in `y`, regardless of whether they appear in `x` (i.e., keep observations <code style="background-color:lightgreen">1</code>, <code style="background-color:lavender">2</code>, and <code style="background-color:palegoldenrod">4</code>)
--   **Full join**: keep all observations that appear in `x` or in `y` (i.e., keep observations <code style="background-color:lightgreen">1</code>, <code style="background-color:lavender">2</code>, <code style="background-color:peachpuff">3</code>, and <code style="background-color:palegoldenrod">4</code>)
+-   **Left join**: keep all observations in `df_x`, regardless of whether they appear in `df_y` (i.e., keep observations <code style="background-color:lightgreen">1</code>, <code style="background-color:lavender">2</code>, and <code style="background-color:peachpuff">3</code>)
+-   **Right join**: keep all observations in `df_y`, regardless of whether they appear in `df_x` (i.e., keep observations <code style="background-color:lightgreen">1</code>, <code style="background-color:lavender">2</code>, and <code style="background-color:palegoldenrod">4</code>)
+-   **Full join**: keep all observations that appear in `df_x` or in `df_y` (i.e., keep observations <code style="background-color:lightgreen">1</code>, <code style="background-color:lavender">2</code>, <code style="background-color:peachpuff">3</code>, and <code style="background-color:palegoldenrod">4</code>)
 
 Note that any unmatched rows will have `NA` values in the column. As explained by Wickham, "These joins work by adding an additional 'virtual' observation to each table. This observation has a key that always matches (if no other key matches), and a value filled with `NA`."
 
@@ -688,23 +688,23 @@ nls_stu_pets %>% group_by(id) %>% summarise(n_per_key=n()) %>% ungroup() %>%
   count(n_per_key)
 
 # Left join nls_stu with nls_stu_pets (one-to-one)
-nls_stu_pets_stu <- nls_stu %>% left_join(nls_stu_pets, by = "id")
+nls_stu_pets_stu <- nls_stu %>% left_join(y = nls_stu_pets, by = "id")
 
 # Investigate data structure of merged object
-nrow(nls_stu_pets)
-nrow(nls_stu)
-nrow(nls_stu_pets_stu)
+nrow(x = nls_stu_pets)
+nrow(x = nls_stu)
+nrow(x = nls_stu_pets_stu)
 
 # Recall that id and transnum (not id alone) uniquely identifies nls_tran
 nls_tran %>% group_by(id, transnum) %>% summarise(n_per_key=n()) %>% ungroup() %>% count(n_per_key)
 
 # Left join nls_stu_pets_stu with nls_tran (one-to-many)
-nls_stu_pets_stu_tran <- nls_stu_pets_stu %>% left_join(nls_tran, by = "id")
+nls_stu_pets_stu_tran <- nls_stu_pets_stu %>% left_join(y = nls_tran, by = "id")
 
 # Investigate data structure of merged object
-nrow(nls_stu_pets_stu)
-nrow(nls_tran)
-nrow(nls_stu_pets_stu_tran)
+nrow(x = nls_stu_pets_stu)
+nrow(x = nls_tran)
+nrow(x = nls_stu_pets_stu_tran)
 ```
 
 </details>
@@ -719,16 +719,16 @@ What are **filtering joins**?
 
 <br> There are two types of filtering joins:
 
--   `anti_join(x, y)`: return all rows from `x` without a match in `y`
--   `semi_join(x, y)`: return all rows from `x` with a match in `y`
+-   `anti_join(x = df_left, y = df_right)` returns all rows from `df_left` without a match in `df_right`.
+-   `semi_join(x = df_left, y = df_right)` returns all rows from `df_left` with a match in `df_right`.
 
 <br> **Example**: Using `anti_join()` and `semi_join()`
 
-Imagine we have the following tables `x` and `y`:
+Imagine we have the following tables `df_x` and `df_y`:
 
 ```{r, echo=FALSE, results='hide', message=FALSE}
-# Create table x
-x <- tribble(
+# Create table df_x
+df_x <- tribble(
   ~key, ~val_x,
   1, "x1",
   2, "x2",
@@ -739,8 +739,8 @@ x <- tribble(
   6, "x8"
 )
 
-# Create table y
-y <- tribble(
+# Create table df_y
+df_y <- tribble(
   ~key, ~val_y,
   1, "y1",
   1, "y2",
@@ -752,30 +752,30 @@ y <- tribble(
 ```
 
 ```{r, echo=FALSE}
-kable(x, caption = 'Table `x`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
+kable(df_x, caption = 'Table `df_x`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
 
-kable(y, caption = 'Table `y`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
+kable(df_y, caption = 'Table `df_y`') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
 ```
 
-**Semi join** returns all rows from `x` where there are matching values in `y`: `semi_join(x, y, by = "key")`
+**Semi join** returns all rows from `df_x` where there are matching values in `df_y`: `semi_join(x = df_x, y = df_y, by = "key")`
 
 ```{r, echo=FALSE}
-kable(semi_join(x, y, by = "key"), caption = 'Semi join') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
+kable(semi_join(x = df_x, y = df_y, by = "key"), caption = 'Semi join') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
 ```
 
-**Anti join** returns all rows from `x` where there are *no* matching values in `y`: `anti_join(x, y, by = "key")`
+**Anti join** returns all rows from `df_x` where there are *no* matching values in `df_y`: `anti_join(x = df_x, y = df_y, by = "key")`
 
 ```{r, echo=FALSE}
-kable(anti_join(x, y, by = "key"), caption = 'Anti join') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
+kable(anti_join(x = df_x, y = df_y, by = "key"), caption = 'Anti join') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
 ```
 
-We can see which rows from `x` have or do not have a match in `y` from the **left join**: `left_join(x, y, by = "key")`
+We can see which rows from `df_x` have or do not have a match in `df_y` from the **left join**: `left_join(x = df_x, y = df_y, by = "key")`
 
 ```{r, echo=FALSE}
-kable(left_join(x, y, by = "key"), caption = 'Left join') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
+kable(left_join(x = df_x, y = df_y, by = "key"), caption = 'Left join') %>% kable_styling(bootstrap_options = c("striped", "hover", "responsive"), full_width = F, position = "center")
 ```
 
-Note that the row from `x` where `key == 1` and `val_x == x1` appears twice in the left join because it has a one-to-many relationship with `y`. However, this row is not duplicated in the semi join.
+Note that the row from `df_x` where `key == 1` and `val_x == "x1"` appears twice in the left join because it has a one-to-many relationship with `df_y`. However, this row is not duplicated in the semi join.
 
 <br>
 
@@ -788,17 +788,17 @@ A primary use of **filtering joins** is as an investigative tool to diagnose pro
 For example, consider an inner join between `nls_tran`, which contains info on postsecondary transcripts, and `nls_term`, which contains term level info for each transcript:
 
 ```{r}
-# id and transnum uniquely identify obs in nls_trans
+# id and transnum uniquely identify obs in nls_tran
 nls_tran %>% group_by(id, transnum) %>% summarise(n_per_key=n()) %>% ungroup() %>% count(n_per_key)
 
 # There are 24253 unique student transcripts (rows) in nls_tran
 nls_tran %>% nrow()
 
 # inner_join
-nls_tran %>% inner_join(nls_term, by = c("id", "transnum"))
+nls_tran %>% inner_join(y = nls_term, by = c("id", "transnum"))
 
 # figure out number of obs from nls_tran that merged w/ nls_term
-nls_tran %>% inner_join(nls_term, by = c("id", "transnum")) %>% 
+nls_tran %>% inner_join(y = nls_term, by = c("id", "transnum")) %>%
   group_by(id,transnum) %>% summarize() %>% # keep one obs per each combination of id,transnum
   nrow() # number of number of obs from nls_tran that had merged with nls_term by id,transnum
 ```
@@ -807,13 +807,13 @@ nls_tran %>% inner_join(nls_term, by = c("id", "transnum")) %>%
 
 ```{r}
 # Create object of observations that didn't merge
-tran_term_anti <- nls_tran %>% anti_join(nls_term, by = c("id", "transnum"))
+tran_term_anti <- nls_tran %>% anti_join(y = nls_term, by = c("id", "transnum"))
 
 # There are 5398 unmatched student transcripts from nls_tran
-nrow(tran_term_anti)
+nrow(x = tran_term_anti)
 
 # We can investigate the findisp variable of the unmatched rows
-attributes(tran_term_anti$findisp)
+attributes(x = tran_term_anti$findisp)
 
 # None of the unmatched rows has "TRANSCRIPT RECEIVED" status, which could explain why they had no match
 tran_term_anti %>% select(findisp) %>% count(findisp) %>% as_factor()
@@ -830,7 +830,7 @@ tran_term_anti %>% select(findisp) %>% count(findisp) %>% as_factor()
 ```{r, eval = FALSE}
 ?bind_rows
 
-# SYNTAX AND DEFAULT VALUES
+# SYNTAX TEMPLATE WITH SELECTED DEFAULT (not a runnable example)
 bind_rows(..., .id = NULL)
 ```
 
@@ -888,15 +888,16 @@ IPEDS collects annual survey data from colleges/universities. We will create a l
 
 ```{r}
 # Load 2014-15 IPEDS data
-admit14_15 <- read_dta("https://github.com/anyone-can-cook/rclass1/raw/master/data/ipeds/ic/ic14_15_admit.dta") %>%
-  select(unitid, endyear, sector, contains("numapply"), contains("numadmit"))
+admit14_15 <- read_dta(file = "https://github.com/anyone-can-cook/rclass1/raw/master/data/ipeds/ic/ic14_15_admit.dta") %>%
+  select(unitid, endyear, sector, contains(match = "numapply"), contains(match = "numadmit"))
 
 # Load 2015-16 IPEDS data
-admit15_16 <- read_dta("https://github.com/anyone-can-cook/rclass1/raw/master/data/ipeds/ic/ic15_16_admit.dta") %>%
-  select(unitid, endyear, sector, contains("numapply"), contains("numadmit"))
+admit15_16 <- read_dta(file = "https://github.com/anyone-can-cook/rclass1/raw/master/data/ipeds/ic/ic15_16_admit.dta") %>%
+  select(unitid, endyear, sector, contains(match = "numapply"), contains(match = "numadmit"))
 
 # Load 2016-17 IPEDS data
-admit16_17 <- read_dta("https://github.com/anyone-can-cook/rclass1/raw/master/data/ipeds/ic/ic16_17_admit.dta") %>% select(unitid, endyear, sector, contains("numapply"), contains("numadmit"))
+admit16_17 <- read_dta(file = "https://github.com/anyone-can-cook/rclass1/raw/master/data/ipeds/ic/ic16_17_admit.dta") %>%
+  select(unitid, endyear, sector, contains(match = "numapply"), contains(match = "numadmit"))
 ```
 
 ```{r, echo=FALSE}
@@ -913,7 +914,7 @@ kable(head(admit16_17, 3), caption = 'Table `admit16_17`') %>% kable_styling(boo
 admit_append <- bind_rows(admit14_15, admit15_16, admit16_17)
 
 # The stacked dataframe has 9 columns and 6514 rows (sum of rows from the 3 input dataframes)
-dim(admit_append)
+dim(x = admit_append)
 ```
 
 ```{r, eval=FALSE}
@@ -936,10 +937,10 @@ If we try appending datasets where not all columns match, this will result in `N
 
 ```{r}
 # Remove some variables from 2014-15 dataframe
-admit14_15 <- admit14_15 %>% select(-contains("numadmit"))
+admit14_15 <- admit14_15 %>% select(-contains(match = "numadmit"))
 
 # Remove some variables from 2015-16 dataframe
-admit15_16 <- admit15_16 %>% select(-contains("numapply"))
+admit15_16 <- admit15_16 %>% select(-contains(match = "numapply"))
 ```
 
 ```{r, echo=FALSE}
@@ -983,7 +984,7 @@ kable(admit_append %>% arrange(unitid, endyear) %>% head(n = 9)) %>% kable_styli
     -   Investigate whether key variables have different names across the two tables. If different, then you will have to adjust syntax of your join statement accordingly.
 3.  Before joining, you also want to make sure the key variable in one table and key variable in another table are the same type (both numeric or both string, etc.)
     -   You could use the `typeof()` function or the `str()` function\
-    -   Change type with this command `x$key <- as.double(x$key)` or `x$key <- as.character(x$key)`
+    -   Change type with this command `df_x$key <- as.double(x = df_x$key)` or `df_x$key <- as.character(x = df_x$key)`
     -   If you try to join with key variables of different type, you will get this error message: [Can't join on 'key' x 'key' because of incompatible types (character / numeric)]{style="color:red"}\
 4.  Think about which observations you want retained after joining
     -   Think about which dataset should be the `x` table and which should be the `y` table
