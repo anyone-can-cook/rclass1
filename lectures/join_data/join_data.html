@@ -1052,11 +1052,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="requirements-for-joining-two-tables" class="level2" data-number="2.3">
 <h2 data-number="2.3" class="anchored" data-anchor-id="requirements-for-joining-two-tables"><span class="header-section-number">2.3</span> Requirements for joining two tables</h2>
-<p>In practice, you join two tables without explicit thinking about “primary key” vs.&nbsp;“foreign key” and “focal table” vs.&nbsp;“other table”</p>
-<ul>
-<li>Doesn’t matter which data frame you “start with” (e.g., as the “focal table”)</li>
-</ul>
-<p>The only requirements for joining are:</p>
+<p>In practice, you join two tables without explicit thinking about “primary key” vs.&nbsp;“foreign key”</p>
+<p>In most social science contexts, you want <strong>two</strong> conditions to hold before you proceed joining two data frames:</p>
 <ol type="1">
 <li>One of the two data frames have a <strong>primary key</strong> (variable or combination of variables that uniquely identify observations) <strong>AND</strong></li>
 <li>That variable or combination of variables is available in the other of the two data frames</li>
@@ -1116,7 +1113,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><br> What is a <strong>join</strong>?</p>
 <ul>
 <li>A <strong>join</strong> “is a way of connecting each row in <code>x</code> to zero, one, or more rows in <code>y</code>”</li>
-<li>Observations in table <code>df_x</code> matched to observations in table <code>df_y</code> using a “key” variable</li>
+<li>Observations in table <code>df_x</code> matched to observations in table <code>df_y</code> using a “key”</li>
 <li>A <strong>key</strong> is a variable (or combination of variables) that exist in both tables and uniquely identifies observations in at least one of the two tables</li>
 </ul>
 <p><br> There are four types of joins between tables <code>df_x</code> and <code>df_y</code>:</p>
@@ -1264,10 +1261,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 #&gt; 1        1 14759</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Join the nls_stu and nls_stu_pets by id variable</span></span>
-<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>nls_stu_stu <span class="ot">&lt;-</span> nls_stu <span class="sc">%&gt;%</span> <span class="fu">inner_join</span>(<span class="at">y =</span> nls_stu_pets, <span class="at">by =</span> <span class="st">"id"</span>)</span>
-<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Joined dataframe now have variables from both nls_stu and nls_stu_pets</span></span>
-<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(<span class="at">x =</span> nls_stu_stu)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>nls_stu_stu <span class="ot">&lt;-</span> nls_stu <span class="sc">%&gt;%</span> </span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> nls_stu_pets,</span>
+<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"id"</span></span>
+<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb74-7"><a href="#cb74-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb74-8"><a href="#cb74-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Joined dataframe now have variables from both nls_stu and nls_stu_pets</span></span>
+<span id="cb74-9"><a href="#cb74-9" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(<span class="at">x =</span> nls_stu_stu)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt;  [1] "id"       "schcode"  "bysex"    "csex"     "crace"    "cbirthm" 
 #&gt;  [7] "cbirthd"  "cbirthyr" "reqtrans" "numtrans"</code></pre>
@@ -1310,7 +1311,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 data-number="3.1.1" class="anchored" data-anchor-id="duplicate-keys"><span class="header-section-number">3.1.1</span> Duplicate keys</h3>
 <p>There are times when the key variable(s) we join by do not uniquely identify observations in both the tables. For example, the table on the right (<code>df_y</code>) below has unique values for <code>key</code> but the table on the left (<code>df_x</code>) contains multiple observations with the same value:</p>
 <p><img src="https://raw.githubusercontent.com/anyone-can-cook/rclass1/master/assets/images/join-many-to-one.png" class="img-fluid"></p>
-<p>This represents a <strong>one-to-many</strong> relationship, where one observation in <code>df_y</code> matches to multiple observations in <code>df_x</code>. Since <code>key</code> uniquely identifies observations in <code>df_y</code>, it is the <em>primary key</em> in table <code>df_y</code> and the <em>foreign key</em> in table <code>df_x</code>.</p>
+<p>This represents a <strong>many-to-one</strong> relationship, where one observation in <code>df_y</code> matches to multiple observations in <code>df_x</code>.</p>
+<ul>
+<li>Since <code>df_y$key</code> uniquely identifies observations in <code>df_y</code>, it is the <em>primary key</em> in table <code>df_y</code></li>
+<li><code>df_x$key</code> does not uniquely identify observations in <code>df_x</code> so it is not the primary key for <code>df_x</code>,</li>
+<li>but <code>df_x$key</code> does uniquely identify observations in <code>df_y</code> so <code>df_x$key</code> is the <em>foreign key</em> in <code>df_x</code> that refers to <code>df_y</code></li>
+</ul>
 <p><br> <strong>Example</strong>: Using <code>inner_join()</code> to join <code>df_x</code> and <code>df_y</code></p>
 <div class="cell">
 <div class="cell-output-display">
@@ -1430,7 +1436,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul></li>
 <li><strong>many-to-many</strong> join: key variable does not uniquely identify observations in table <code>x</code> and does not uniquely identify observations in table <code>y</code>
 <ul>
-<li>This is usually an error</li>
+<li>At least one row in x matches multiple rows in y, and at least one row in y matches multiple rows in x.</li>
+<li>In social science research, you usually want to avoid many-to-many joins because they can run and give you more rows than you expected
+<ul>
+<li>there are occasions when I explicitly want a many-to-many join, but I should know that before I start rather than accidentally do a many-to-many join</li>
+</ul></li>
 </ul></li>
 </ul>
 </details>

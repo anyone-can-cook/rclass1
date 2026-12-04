@@ -360,11 +360,9 @@ names(x = nls_term)
 
 ## Requirements for joining two tables
 
-In practice, you join two tables without explicit thinking about "primary key" vs. "foreign key" and "focal table" vs. "other table"
+In practice, you join two tables without explicit thinking about "primary key" vs. "foreign key"
 
--   Doesn't matter which data frame you "start with" (e.g., as the "focal table")
-
-The only requirements for joining are:
+In most social science contexts, you want **two** conditions to hold before you proceed joining two data frames:
 
 1.  One of the two data frames have a **primary key** (variable or combination of variables that uniquely identify observations) **AND**
 2.  That variable or combination of variables is available in the other of the two data frames
@@ -412,7 +410,7 @@ df_y <- tribble(
 <br> What is a **join**?
 
 -   A **join** "is a way of connecting each row in `x` to zero, one, or more rows in `y`"
--   Observations in table `df_x` matched to observations in table `df_y` using a "key" variable
+-   Observations in table `df_x` matched to observations in table `df_y` using a "key"
 -   A **key** is a variable (or combination of variables) that exist in both tables and uniquely identifies observations in at least one of the two tables
 
 <br> There are four types of joins between tables `df_x` and `df_y`:
@@ -498,7 +496,11 @@ nls_stu_pets %>% group_by(id) %>% summarise(n_per_id=n()) %>% ungroup() %>%
   count(n_per_id) 
 
 # Join the nls_stu and nls_stu_pets by id variable
-nls_stu_stu <- nls_stu %>% inner_join(y = nls_stu_pets, by = "id")
+nls_stu_stu <- nls_stu %>% 
+  inner_join(
+    y = nls_stu_pets,
+    by = "id"
+  )
 
 # Joined dataframe now have variables from both nls_stu and nls_stu_pets
 names(x = nls_stu_stu)
@@ -522,7 +524,11 @@ There are times when the key variable(s) we join by do not uniquely identify obs
 
 ![](https://raw.githubusercontent.com/anyone-can-cook/rclass1/master/assets/images/join-many-to-one.png)
 
-This represents a **one-to-many** relationship, where one observation in `df_y` matches to multiple observations in `df_x`. Since `key` uniquely identifies observations in `df_y`, it is the *primary key* in table `df_y` and the *foreign key* in table `df_x`.
+This represents a **many-to-one** relationship, where one observation in `df_y` matches to multiple observations in `df_x`. 
+
+- Since `df_y$key` uniquely identifies observations in `df_y`, it is the *primary key* in table `df_y` 
+- `df_x$key` does not uniquely identify observations in `df_x` so it is not the primary key for `df_x`, 
+- but `df_x$key` does uniquely identify observations in `df_y` so `df_x$key` is the *foreign key* in `df_x` that refers to `df_y`
 
 <br> **Example**: Using `inner_join()` to join `df_x` and `df_y`
 
@@ -587,7 +593,9 @@ Depending on whether the key variable uniquely identifies observations in table 
     -   Each observation from table `y` may match to multiple observations from table `x`
     -   E.g., Joining `nls_tran` and `nls_stu`: *many* observations (transcripts) in `nls_tran` have *one* observation in `nls_stu` (student)
 -   **many-to-many** join: key variable does not uniquely identify observations in table `x` and does not uniquely identify observations in table `y`
-    -   This is usually an error
+    - At least one row in x matches multiple rows in y, and at least one row in y matches multiple rows in x.
+    - In social science research, you usually want to avoid many-to-many joins because they can run and give you more rows than you expected
+      - there are occasions when I explicitly want a many-to-many join, but I should know that before I start rather than accidentally do a many-to-many join
 
 </details>
 
